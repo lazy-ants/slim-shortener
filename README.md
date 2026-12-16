@@ -1,0 +1,36 @@
+# slim-shortener
+
+Minimal URL shortener API: PHP 8.3, [Slim 4](https://www.slimframework.com/), SQLite, PHPUnit.
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/links` | Body `{"url": "https://..."}` → `201 {"code","url","short"}`. Same URL returns the same code. |
+| `GET` | `/{code}` | `302` redirect to the original URL, counts the hit. |
+| `GET` | `/links/{code}` | `{"code","url","hits"}` |
+
+Only absolute `http`/`https` URLs up to 2048 characters are accepted (`422` otherwise).
+
+## Run
+
+```bash
+docker build -t slim-shortener .
+docker run --rm -p 8080:8080 -v shortener-data:/data slim-shortener
+
+curl -s -X POST localhost:8080/links -H 'Content-Type: application/json' \
+     -d '{"url":"https://example.com/some/long/path"}'
+```
+
+Environment: `BASE_URL` (used in the `short` field), `DB_PATH` (SQLite file).
+
+## Test
+
+```bash
+composer install
+composer test
+```
+
+Codes are 7 random base62 characters; on a collision the service retries up to 5 times.
+
+## License
+
+MIT © Lazy Ants Agency
