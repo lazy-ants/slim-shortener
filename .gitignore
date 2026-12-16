@@ -1,0 +1,4 @@
+/vendor/
+/var/*.sqlite
+.phpunit.result.cache
+.DS_Store
