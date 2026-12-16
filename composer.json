@@ -3,7 +3,7 @@
     "description": "Minimal URL shortener API built with Slim 4 and SQLite",
     "type": "project",
     "license": "MIT",
-    "authors": [{ "name": "Lazy Ants Agency" }],
+    "authors": [{ "name": "Lazy Ants" }],
     "require": {
         "php": ">=8.2",
         "ext-pdo": "*",

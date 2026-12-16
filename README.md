@@ -35,4 +35,4 @@ Codes are 7 random base62 characters; on a collision the service retries up to 5
 
 ## License
 
-MIT © Lazy Ants Agency
+MIT © Lazy Ants
