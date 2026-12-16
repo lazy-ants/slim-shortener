@@ -1,5 +1,7 @@
 # slim-shortener
 
+[![CI](https://github.com/lazy-ants/slim-shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/lazy-ants/slim-shortener/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Minimal URL shortener API: PHP 8.3, [Slim 4](https://www.slimframework.com/), SQLite, PHPUnit.
 
 | Method | Path | Description |
