@@ -60,6 +60,18 @@ final class ApiTest extends TestCase
         self::assertSame(1, json_decode((string) $stats->getBody(), true)['hits']);
     }
 
+    public function testHeadRedirectsWithoutCountingAHit(): void
+    {
+        $this->post(['url' => 'https://example.com/x']);
+
+        $head = $this->app->handle((new ServerRequestFactory())->createServerRequest('HEAD', '/abcd123'));
+        self::assertSame(302, $head->getStatusCode());
+        self::assertSame('https://example.com/x', $head->getHeaderLine('Location'));
+
+        $stats = $this->app->handle((new ServerRequestFactory())->createServerRequest('GET', '/links/abcd123'));
+        self::assertSame(0, json_decode((string) $stats->getBody(), true)['hits']);
+    }
+
     public function testUnknownCodeIs404(): void
     {
         $res = $this->app->handle((new ServerRequestFactory())->createServerRequest('GET', '/zzzz999'));

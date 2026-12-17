@@ -7,7 +7,7 @@ Minimal URL shortener API: PHP 8.3, [Slim 4](https://www.slimframework.com/), SQ
 | Method | Path | Description |
 |---|---|---|
 | `POST` | `/links` | Body `{"url": "https://..."}` → `201 {"code","url","short"}`. Same URL returns the same code. |
-| `GET` | `/{code}` | `302` redirect to the original URL, counts the hit. |
+| `GET` | `/{code}` | `302` redirect to the original URL, counts the hit. `HEAD` redirects without counting. |
 | `GET` | `/links/{code}` | `{"code","url","hits"}` |
 
 Only absolute `http`/`https` URLs up to 2048 characters are accepted (`422` otherwise).

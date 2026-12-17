@@ -47,7 +47,11 @@ final class AppFactory
         });
 
         $app->get('/{code:[0-9A-Za-z]{4,}}', static function (Request $req, Response $res, array $args) use ($shortener, $json) {
-            $link = $shortener->resolve($args['code']);
+            // Slim sends HEAD here too. Link checkers and previews use it, and nobody follows
+            // the link, so it must not count as a hit.
+            $link = $req->getMethod() === 'HEAD'
+                ? $shortener->stats($args['code'])
+                : $shortener->resolve($args['code']);
 
             return $link === null
                 ? $json($res, ['error' => 'not found'], 404)
