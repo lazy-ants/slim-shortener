@@ -11,6 +11,8 @@ Minimal URL shortener API: PHP 8.3, [Slim 4](https://www.slimframework.com/), SQ
 | `GET` | `/links/{code}` | `{"code","url","hits"}` |
 
 Only absolute `http`/`https` URLs up to 2048 characters are accepted (`422` otherwise).
+Non-ASCII characters in the path, query or fragment are percent-encoded, as browsers do; a non-ASCII domain has to be
+sent in its `xn--` form.
 
 Every error is JSON, `{"error": "..."}`: `400` when the body is not a JSON object, `404` for an unknown code or path,
 `405` for a wrong method, `500` when the database fails (the reason goes to the log, not to the client).
