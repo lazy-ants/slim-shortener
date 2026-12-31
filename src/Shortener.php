@@ -33,7 +33,7 @@ final class Shortener
                 $this->links->save($link);
 
                 return $link;
-            } catch (\RuntimeException) {
+            } catch (LinkConflict) {
                 // Code collision (or a concurrent insert of the same URL): retry.
                 $existing = $this->links->findByUrl($url);
                 if ($existing !== null) {

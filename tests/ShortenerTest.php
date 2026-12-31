@@ -47,6 +47,17 @@ final class ShortenerTest extends TestCase
         $s->shorten('https://b.test');
     }
 
+    public function testDatabaseFailureIsNotTakenForACollision(): void
+    {
+        $pdo = new PDO('sqlite::memory:');
+        $s = new Shortener(new SqliteLinkRepository($pdo), new FixedCodes(['abc1234']));
+        $pdo->exec('PRAGMA query_only = ON');
+
+        $this->expectException(\PDOException::class);
+        $this->expectExceptionMessage('readonly');
+        $s->shorten('https://example.com');
+    }
+
     #[DataProvider('invalidUrls')]
     public function testRejectsInvalidUrls(string $url): void
     {

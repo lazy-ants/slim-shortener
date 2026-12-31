@@ -8,6 +8,9 @@ use PDO;
 
 final class SqliteLinkRepository implements LinkRepository
 {
+    /** SQLite's primary result code for a violated UNIQUE or PRIMARY KEY constraint. */
+    private const SQLITE_CONSTRAINT = 19;
+
     public function __construct(private readonly PDO $pdo)
     {
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -36,7 +39,12 @@ final class SqliteLinkRepository implements LinkRepository
             $stmt = $this->pdo->prepare('INSERT INTO links (code, url, hits) VALUES (:c, :u, :h)');
             $stmt->execute(['c' => $link->code, 'u' => $link->url, 'h' => $link->hits]);
         } catch (\PDOException $e) {
-            throw new \RuntimeException('Code or URL already exists', 0, $e);
+            // A locked, read-only or full database is not a conflict: another code would not help.
+            if (($e->errorInfo[1] ?? null) !== self::SQLITE_CONSTRAINT) {
+                throw $e;
+            }
+
+            throw new LinkConflict('Code or URL already exists', 0, $e);
         }
     }
 

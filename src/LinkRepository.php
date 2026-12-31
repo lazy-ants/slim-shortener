@@ -10,7 +10,7 @@ interface LinkRepository
 
     public function findByUrl(string $url): ?Link;
 
-    /** @throws \RuntimeException when the code is already taken */
+    /** @throws LinkConflict when the code or the URL is already stored */
     public function save(Link $link): void;
 
     public function incrementHits(string $code): void;
