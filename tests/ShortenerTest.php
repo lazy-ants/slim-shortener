@@ -28,6 +28,16 @@ final class ShortenerTest extends TestCase
         self::assertSame($first->code, $second->code);
     }
 
+    public function testNonAsciiUrlIsStoredPercentEncoded(): void
+    {
+        $s = $this->shortener(['aaaa111', 'bbbb222']);
+        $encoded = 'https://example.com/caf%C3%A9?q=%D1%8F&p=100%25#%C3%BC';
+        $link = $s->shorten('https://example.com/café?q=я&p=100%25#ü');
+
+        self::assertSame($encoded, $link->url);
+        self::assertSame($link->code, $s->shorten($encoded)->code);
+    }
+
     public function testCollisionIsRetriedWithNextCode(): void
     {
         $s = $this->shortener(['same123', 'same123', 'next456']);
@@ -47,6 +57,17 @@ final class ShortenerTest extends TestCase
         $s->shorten('https://b.test');
     }
 
+    public function testDatabaseFailureIsNotTakenForACollision(): void
+    {
+        $pdo = new PDO('sqlite::memory:');
+        $s = new Shortener(new SqliteLinkRepository($pdo), new FixedCodes(['abc1234']));
+        $pdo->exec('PRAGMA query_only = ON');
+
+        $this->expectException(\PDOException::class);
+        $this->expectExceptionMessage('readonly');
+        $s->shorten('https://example.com');
+    }
+
     #[DataProvider('invalidUrls')]
     public function testRejectsInvalidUrls(string $url): void
     {
@@ -61,6 +82,8 @@ final class ShortenerTest extends TestCase
         yield 'no scheme' => ['example.com'];
         yield 'ftp' => ['ftp://example.com/file'];
         yield 'javascript' => ['javascript:alert(1)'];
+        yield 'non-ASCII host' => ['https://пример.test/'];
+        yield 'too long once encoded' => ['https://example.com/' . str_repeat('я', 400)];
         yield 'too long' => ['https://example.com/' . str_repeat('a', 2100)];
     }
 
