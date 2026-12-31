@@ -7,6 +7,8 @@ namespace App;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\App;
+use Slim\Exception\HttpMethodNotAllowedException;
+use Slim\Exception\HttpNotFoundException;
 use Slim\Factory\AppFactory as SlimFactory;
 
 final class AppFactory
@@ -24,7 +26,10 @@ final class AppFactory
 
         $app->post('/links', static function (Request $req, Response $res) use ($shortener, $baseUrl, $json) {
             $body = $req->getParsedBody();
-            $url = is_array($body) && is_string($body['url'] ?? null) ? $body['url'] : '';
+            if (!is_array($body)) {
+                return $json($res, ['error' => 'body must be a JSON object sent as application/json'], 400);
+            }
+            $url = is_string($body['url'] ?? null) ? $body['url'] : '';
             try {
                 $link = $shortener->shorten($url);
             } catch (\InvalidArgumentException $e) {
@@ -58,7 +63,16 @@ final class AppFactory
                 : $res->withStatus(302)->withHeader('Location', $link->url);
         });
 
-        $app->addErrorMiddleware(false, true, true);
+        // Slim renders its own errors as HTML by default; clients of this API expect {"error": ...}.
+        $errors = $app->addErrorMiddleware(false, true, true)->getDefaultErrorHandler();
+        $errors->registerErrorRenderer('application/json', static fn (\Throwable $e): string => (string) json_encode([
+            'error' => match (true) {
+                $e instanceof HttpNotFoundException => 'not found',
+                $e instanceof HttpMethodNotAllowedException => 'method not allowed',
+                default => 'internal error',
+            },
+        ]));
+        $errors->forceContentType('application/json');
 
         return $app;
     }
